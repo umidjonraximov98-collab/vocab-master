@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VocabMaster</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0f1323;
+  color: #fff;
+  padding: 16px;
+}
+.app { max-width: 480px; margin: 0 auto; }
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.logo { font-size: 22px; font-weight: bold; }
+.logo span { color: #8b7cff; }
+.badge {
+  background: #1d2440;
+  color: #62e5ca;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+}
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.tab {
+  flex: 1;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #1b223b;
+  color: #aeb6d4;
+  font-weight: bold;
+  cursor: pointer;
+}
+.tab.active { background: #7668ff; color: #fff; }
+.levels { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.lvl {
+  padding: 7px 12px;
+  border: 1px solid #323c61;
+  border-radius: 16px;
+  background: #171d33;
+  color: #cbd2eb;
+  font-size: 12px;
+  cursor: pointer;
+}
+.lvl.active { background: #332d6e; border-color: #8b7cff; color: #fff; }
+.card {
+  background: #1c233d;
+  border: 1px solid #333d63;
+  border-radius: 22px;
+  padding: 26px 18px;
+  min-height: 230px;
+  text-align: center;
+  position: relative;
+}
+.lvl-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-size: 11px;
+  background: #2b3456;
+  color: #b8b0ff;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+.speak {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: #2d375c;
+  color: #fff;
+  font-size: 17px;
+  cursor: pointer;
+}
+.word { font-size: 32px; font-weight: bold; margin: 22px 0 6px; }
+.hint { font-size: 13px; color: #9aa3c2; }
+.meaning { font-size: 21px; color: #55ddc5; font-weight: bold; margin-top: 16px; display: none; }
+.example { font-size: 14px; color: #c5cde6; font-style: italic; margin-top: 8px; display: none; }
+.btn {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: bold;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.reveal { background: #7668ff; color: #fff; }
+.row { display: flex; gap: 10px; margin-top: 10px; }
+.row .btn { margin-top: 0; }
+.next { background: #263052; color: #fff; }
+.known { background: #154b48; color: #62e5ca; }
+.panel {
+  display: none;
+  background: #171d33;
+  border: 1px solid #30395e;
+  border-radius: 18px;
+  padding: 16px;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0 12px;
+  border-radius: 10px;
+  border: 1px solid #354069;
+  background: #0f1323;
+  color: #fff;
+  font-size: 14px;
+}
+.item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #111629;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-top: 8px;
+}
+.del {
+  background: #471d2c;
+  color: #ff9ab0;
+  border: 0;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+#errBox {
+  margin-top: 12px;
+  color: #ff9ab0;
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">Vocab<span>Master</span></div>
+    <div class="badge" id="badge">Jami: 0 ta</div>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab active" id="tStudy">Mashq</button>
+    <button type="button" class="tab" id="tAdd">So‘z qo‘shish</button>
+  </div>
+
+  <div id="studyBox">
+    <div class="levels" id="lvlBox">
+      <button type="button" class="lvl active" data-lvl="ALL">Barchasi</button>
+      <button type="button" class="lvl" data-lvl="A1-A2">A1-A2</button>
+      <button type="button" class="lvl" data-lvl="B1-B2">B1-B2</button>
+      <button type="button" class="lvl" data-lvl="C1">C1</button>
+      <button type="button" class="lvl" data-lvl="CUSTOM">Mening</button>
+    </div>
+
+    <div class="hint" id="progText" style="margin-bottom:8px;">Bildim: 0 / 0</div>
+
+    <div class="card">
+      <span class="lvl-tag" id="cardLvl">B1-B2</span>
+      <button type="button" class="speak" id="speakBtn">🔊</button>
+      <div class="word" id="wordEl">...</div>
+      <div class="hint">Inglizcha so‘z</div>
+      <div class="meaning" id="meaningEl"></div>
+      <div class="example" id="exampleEl"></div>
+    </div>
+
+    <button type="button" class="btn reveal" id="revealBtn">Tarjimani ko‘rish</button>
+    <div class="row">
+      <button type="button" class="btn next" id="nextBtn">Keyingi →</button>
+      <button type="button" class="btn known" id="knownBtn">✓ Bildim</button>
+    </div>
+  </div>
+
+  <div class="panel" id="addBox">
+    <div style="font-weight:bold;margin-bottom:8px;">Yangi so‘z qo‘shish</div>
+    <input id="wInp" placeholder="Inglizcha so‘z (masalan: Achieve)">
+    <input id="mInp" placeholder="Tarjimasi (masalan: Erishmoq)">
+    <input id="eInp" placeholder="Misol gap (ixtiyoriy)">
+    <select id="lInp">
+      <option value="A1-A2">A1-A2</option>
+      <option value="B1-B2" selected>B1-B2</option>
+      <option value="C1">C1</option>
+      <option value="CUSTOM">Mening</option>
+    </select>
+    <button type="button" class="btn reveal" id="addBtn">Qo‘shish</button>
+    <div class="hint" id="addMsg" style="margin-top:8px;"></div>
+    <div id="listBox"></div>
+  </div>
+
+  <div id="errBox"></div>
+</div>
+
+<script>
+window.onerror = function(msg, url, line) {
+  var el = document.getElementById("errBox");
+  if (el) el.textContent += "Xato (" + line + "): " + msg + "\n";
+};
+
+var words = [
+  {w:"Friend",m:"Do‘st",e:"He is my best friend.",l:"A1-A2"},
+  {w:"Happy",m:"Xursand",e:"I feel happy today.",l:"A1-A2"},
+  {w:"Learn",m:"O‘rganmoq",e:"I learn English daily.",l:"A1-A2"},
+  {w:"Achieve",m:"Erishmoq",e:"Achieve your goals.",l:"B1-B2"},
+  {w:"Improve",m:"Yaxshilamoq",e:"Improve your skills.",l:"B1-B2"},
+  {w:"Opportunity",m:"Imkoniyat",e:"Great opportunity.",l:"B1-B2"},
+  {w:"Resilient",m:"Chidamli",e:"Resilient people adapt.",l:"C1"},
+  {w:"Inevitable",m:"Muqarrar",e:"Change is inevitable.",l:"C1"},
+  {w:"Persevere",m:"Qat’iyatli bo‘lmoq",e:"Persevere to win.",l:"C1"}
+];
+var known = {};
+var level = "ALL";
+var idx = 0;
+var current = null;
+
+function filtered() {
+  if (level === "ALL") return words;
+  return words.filter(function(x){ return x.l === level; });
+}
+
+function render() {
+  var list = filtered();
+  var unlearned = list.filter(function(x){ return !known[x.w.toLowerCase()]; });
+  var kCount = list.length - unlearned.length;
+
+  document.getElementById("badge").textContent = "Jami: " + words.length + " ta";
+  document.getElementById("progText").textContent = "Bildim: " + kCount + " / " + list.length;
+
+  var wordEl = document.getElementById("wordEl");
+  var meaningEl = document.getElementById("meaningEl");
+  var exampleEl = document.getElementById("exampleEl");
+  var cardLvl = document.getElementById("cardLvl");
+
+  meaningEl.style.display = "none";
+  exampleEl.style.display = "none";
+  document.getElementById("revealBtn").style.display = "block";
+
+  if (list.length === 0) {
+    current = null;
+    cardLvl.textContent = level;
+    wordEl.textContent = "Bo‘sh";
+    meaningEl.textContent = "So‘z qo‘shish bo‘limidan so‘z kiriting.";
+    meaningEl.style.display = "block";
+    return;
+  }
+  if (unlearned.length === 0) {
+    current = null;
+    cardLvl.textContent = "Tugadi";
+    wordEl.textContent = "Zo‘r! 🎉";
+    meaningEl.textContent = "Bu darajadagi barcha so‘zlarni bildingiz.";
+    meaningEl.style.display = "block";
+    return;
+  }
+
+  if (idx >= unlearned.length) idx = 0;
+  current = unlearned[idx];
+  cardLvl.textContent = current.l;
+  wordEl.textContent = current.w;
+  meaningEl.textContent = current.m;
+  exampleEl.textContent = current.e || "";
+}
+
+document.getElementById("tStudy").onclick = function() {
+  this.className = "tab active";
+  document.getElementById("tAdd").className = "tab";
+  document.getElementById("studyBox").style.display = "block";
+  document.getElementById("addBox").style.display = "none";
+  render();
+};
+
+document.getElementById("tAdd").onclick = function() {
+  this.className = "tab active";
+  document.getElementById("tStudy").className = "tab";
+  document.getElementById("studyBox").style.display = "none";
+  document.getElementById("addBox").style.display = "block";
+  renderList();
+};
+
+var lvlBtns = document.querySelectorAll("#lvlBox .lvl");
+for (var i = 0; i < lvlBtns.length; i++) {
+  lvlBtns[i].onclick = function() {
+    for (var j = 0; j < lvlBtns.length; j++) lvlBtns[j].className = "lvl";
+    this.className = "lvl active";
+    level = this.getAttribute("data-lvl");
+    idx = 0;
+    render();
+  };
+}
+
+document.getElementById("revealBtn").onclick = function() {
+  if (!current) return;
+  document.getElementById("meaningEl").style.display = "block";
+  if (current.e) document.getElementById("exampleEl").style.display = "block";
+  this.style.display = "none";
+};
+
+document.getElementById("nextBtn").onclick = function() {
+  idx++;
+  render();
+};
+
+document.getElementById("knownBtn").onclick = function() {
+  if (!current) return;
+  known[current.w.toLowerCase()] = true;
+  render();
+};
+
+document.getElementById("speakBtn").onclick = function() {
+  if (!current || !window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(current.w);
+  u.lang = "en-US";
+  window.speechSynthesis.speak(u);
+};
+
+document.getElementById("addBtn").onclick = function() {
+  var w = document.getElementById("wInp").value.trim();
+  var m = document.getElementById("mInp").value.trim();
+  var e = document.getElementById("eInp").value.trim();
+  var l = document.getElementById("lInp").value;
+  var msg = document.getElementById("addMsg");
+  if (!w || !m) {
+    msg.textContent = "Inglizcha so‘z va tarjimasini yozing.";
+    return;
+  }
+  words.unshift({w:w, m:m, e:e, l:l});
+  delete known[w.toLowerCase()];
+  document.getElementById("wInp").value = "";
+  document.getElementById("mInp").value = "";
+  document.getElementById("eInp").value = "";
+  msg.textContent = "Qo‘shildi! Jami: " + words.length + " ta.";
+  renderList();
+};
+
+function renderList() {
+  var box = document.getElementById("listBox");
+  var html = "";
+  for (var i = 0; i < words.length && i < 20; i++) {
+    html += '<div class="item"><div><b>' + words[i].w + '</b> <span class="hint">(' + words[i].l + ')</span><div class="hint">' + words[i].m + '</div></div><button type="button" class="del" onclick="delWord(' + i + ')">O‘chir</button></div>';
+  }
+  box.innerHTML = html;
+}
+
+window.delWord = function(i) {
+  var rem = words.splice(i, 1)[0];
+  if (rem) delete known[rem.w.toLowerCase()];
+  renderList();
+};
+
+render();
+</script>
+</body>
+</html>
